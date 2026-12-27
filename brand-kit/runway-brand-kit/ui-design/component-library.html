@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runway — UI Component Kit & Brand Tokens</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../logos/favicons/favicon-32x32.png" />
+  <link rel="stylesheet" href="styles/runway-ui.css" />
+  <style>
+    body { height: auto; overflow-y: auto; }
+    .kit-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 32px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .kit-wrap { max-width: 1120px; margin: 0 auto; padding: 36px 28px 80px; display: flex; flex-direction: column; gap: 38px; }
+    .sec-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .sec-sub { color: var(--text-muted); font-size: 13.5px; margin-bottom: 18px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .swatch {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer; transition: transform 0.14s;
+    }
+    .swatch:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+    .swatch-color { height: 78px; border-bottom: 1px solid var(--border-subtle); }
+    .swatch-meta { padding: 10px 12px; }
+    .swatch-name { font-weight: 600; font-size: 13px; }
+    .swatch-hex { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .box {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-card);
+    }
+    .box-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 14px; }
+    .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--rwy-midnight); color: #F9F9F7;
+      padding: 9px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      opacity: 0; transition: opacity 0.18s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<header class="kit-nav">
+  <div class="brand-lockup">
+    <img src="../logos/png/runway-icon-mark-transparent.png" class="brand-logo-img logo-light-only" alt="Runway" />
+    <img src="../logos/png/runway-icon-app-tile-dark.png" class="brand-logo-img logo-dark-only" alt="Runway" />
+    <span class="brand-wordmark">Runway</span>
+    <span class="role-badge role-Admin" style="margin-left:6px;">UI Kit & Tokens</span>
+  </div>
+  <div class="flex-row">
+    <a class="btn btn-secondary btn-sm" href="index.html">← App Prototype</a>
+    <a class="btn btn-secondary btn-sm" href="auth-screens.html">Auth Screens</a>
+    <button class="btn btn-primary btn-sm" onclick="toggleKitTheme()" id="kitThemeBtn">☾ Dark Mode</button>
+  </div>
+</header>
+
+<main class="kit-wrap">
+  <!-- LOGOS -->
+  <section>
+    <div class="sec-title">1. Logo Lockups & App Tiles</div>
+    <div class="sec-sub">Primary emblem derived from the approved Runway ribbon monogram across light and dark surfaces.</div>
+    <div class="showcase-grid">
+      <div class="box" style="background:#F9F9F7;text-align:center;padding:28px;">
+        <img src="../logos/png/runway-logo-full-transparent.png" style="height:130px;object-fit:contain;" alt="Runway Light Lockup" />
+        <div style="margin-top:12px;font-size:12px;color:#58616C;">Primary Lockup on Warm Ivory (#F9F9F7)</div>
+      </div>
+      <div class="box" style="background:#0B101D;text-align:center;padding:28px;border-color:#1E2C49;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px;height:130px;">
+          <img src="../logos/png/runway-icon-app-tile-dark.png" style="height:84px;border-radius:18px;" alt="Dark App Tile" />
+          <div style="text-align:left;">
+            <div style="font-family:var(--font-display);font-size:32px;font-weight:700;color:#F9F9F7;letter-spacing:-0.03em;line-height:1;">Runway</div>
+            <div style="font-size:10.5px;letter-spacing:0.16em;color:#8EA8CE;margin-top:6px;font-weight:600;">TASK MANAGEMENT FOR DEV TEAMS</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:#94A3B8;">Dark Surface Tile & Horizontal Lockup (#0B101D)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLOR PALETTE -->
+  <section>
+    <div class="sec-title">2. Brand Color System</div>
+    <div class="sec-sub">Click any swatch to copy its HEX code. Sampled directly from the Runway emblem for visual cohesion.</div>
+    <div class="swatch-grid" id="swatchGrid"></div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section>
+    <div class="sec-title">3. Typography Scale</div>
+    <div class="sec-sub">Plus Jakarta Sans (display headers), Inter (UI body), and JetBrains Mono (ticket IDs, code blocks, shortcuts).</div>
+    <div class="box" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--border-subtle);padding-bottom:12px;">
+        <span style="font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-0.025em;">Heading 1 — Workspace Title</span>
+        <span class="ticket-id">Plus Jakarta Sans • 24px / 700</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--border-subtle);padding-bottom:12px;">
+        <span style="font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:-0.02em;">Heading 2 — Drawer & Modal Header</span>
+        <span class="ticket-id">Plus Jakarta Sans • 18px / 600</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--border-subtle);padding-bottom:12px;">
+        <span style="font-size:14px;">Body — Task descriptions, comments, and readable engineering notes.</span>
+        <span class="ticket-id">Inter • 14px / 400</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--accent-text);">RWY-104 • git checkout -b feat/rwy-104-rbac</span>
+        <span class="ticket-id">JetBrains Mono • 12.5px / 500</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section>
+    <div class="sec-title">4. Core MVP Components</div>
+    <div class="sec-sub">Every primitive required for Task CRUD, Kanban/List views, RBAC, and Markdown rendering.</div>
+    <div class="showcase-grid">
+      <div class="box">
+        <div class="box-label">Buttons</div>
+        <div class="flex-row">
+          <button class="btn btn-primary">+ New Task</button>
+          <button class="btn btn-secondary">Export JSON</button>
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-danger btn-sm">Delete</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-label">Priority & Label Badges</div>
+        <div class="flex-row" style="margin-bottom:12px;">
+          <span class="prio-pill prio-P0">P0 Urgent</span>
+          <span class="prio-pill prio-P1">P1 High</span>
+          <span class="prio-pill prio-P2">P2 Medium</span>
+          <span class="prio-pill prio-P3">P3 Low</span>
+        </div>
+        <div class="flex-row">
+          <span class="label-pill label-bug">bug</span>
+          <span class="label-pill label-feature">feature</span>
+          <span class="label-pill label-tech-debt">tech-debt</span>
+          <span class="label-pill label-security">security</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-label">RBAC Roles & Avatars</div>
+        <div class="flex-row" style="margin-bottom:12px;">
+          <span class="role-badge role-Admin">Admin</span>
+          <span class="role-badge role-Member">Member</span>
+          <span class="role-badge role-Viewer">Viewer</span>
+        </div>
+        <div class="flex-row">
+          <span class="avatar avatar-cobalt">SA</span>
+          <span class="avatar avatar-sky">MK</span>
+          <span class="avatar avatar-indigo">AR</span>
+          <span class="avatar avatar-emerald">LC</span>
+          <span class="avatar avatar-amber">EB</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-label">Form Controls & Search</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input class="input" placeholder="Task title..." />
+          <div class="search-trigger" style="width:100%;">
+            <span>⌕ Instant Search...</span>
+            <span class="kbd">⌘K</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-label">Kanban Card Anatomy</div>
+        <article class="task-card">
+          <div class="card-top">
+            <span class="ticket-id">RWY-101</span>
+            <span class="prio-pill prio-P0">P0</span>
+          </div>
+          <div class="card-title">Set up workspace-scoped RBAC route guards</div>
+          <div class="card-footer">
+            <div class="labels-row">
+              <span class="label-pill label-security">security</span>
+              <span class="label-pill label-feature">feature</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="due-tag">Dec 29</span>
+              <span class="avatar avatar-sm avatar-cobalt">SA</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="box">
+        <div class="box-label">Markdown Code Block</div>
+        <div class="md-box">
+          <p>Validate role in <code>requireRole()</code>:</p>
+          <pre style="margin:6px 0 0;"><code>if (role !== 'Admin') {
+  return res.status(403).end();
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Copied HEX</div>
+
+<script>
+const SWATCHES = [
+  { name: 'Midnight Ink', hex: '#0B101D', role: 'Wordmark & Dark Canvas' },
+  { name: 'Abyss Navy', hex: '#0D1426', role: 'Code Blocks & Dark Anchor' },
+  { name: 'Indigo Slate', hex: '#162750', role: 'Brand Hover & Chrome' },
+  { name: 'Runway Cobalt', hex: '#203979', role: 'Primary Action (Light)' },
+  { name: 'Horizon Sky', hex: '#5D99E1', role: 'Focus Ring & Dark Accent' },
+  { name: 'Steel Blue', hex: '#576E98', role: 'Secondary Brand Accent' },
+  { name: 'Champagne', hex: '#B4B1B0', role: 'Metallic Neutral Trim' },
+  { name: 'Warm Ivory', hex: '#F9F9F7', role: 'Light Mode Canvas' },
+];
+const grid = document.getElementById('swatchGrid');
+grid.innerHTML = SWATCHES.map(s => `
+  <div class="swatch" onclick="copyHex('${s.hex}')">
+    <div class="swatch-color" style="background:${s.hex};"></div>
+    <div class="swatch-meta">
+      <div class="swatch-name">${s.name}</div>
+      <div class="swatch-hex">${s.hex}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${s.role}</div>
+    </div>
+  </div>
+`).join('');
+
+function copyHex(h) {
+  navigator.clipboard?.writeText(h);
+  const t = document.getElementById('toast');
+  t.textContent = `Copied ${h}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1400);
+}
+function toggleKitTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('kitThemeBtn').textContent = next === 'dark' ? '☀ Light Mode' : '☾ Dark Mode';
+}
+</script>
+</body>
+</html>

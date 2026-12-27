@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in to Runway</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../logos/favicons/favicon-32x32.png" />
+  <link rel="stylesheet" href="styles/runway-ui.css" />
+  <style>
+    .auth-grid { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+    .auth-brand {
+      background: radial-gradient(circle at 80% 18%, rgba(93,153,225,0.22), transparent 48%),
+                  linear-gradient(160deg, #0B101D 0%, #121E3D 100%);
+      color: #F9F9F7;
+      padding: 44px 52px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .auth-brand::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none;
+    }
+    .auth-form-pane {
+      background: var(--bg-canvas);
+      display: grid; place-items: center; padding: 36px 28px;
+    }
+    .auth-card {
+      width: min(410px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-modal);
+    }
+    @media (max-width: 860px) { .auth-grid { grid-template-columns: 1fr; } .auth-brand { display: none; } }
+  </style>
+</head>
+<body>
+<div class="auth-grid">
+  <section class="auth-brand">
+    <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;">
+      <img src="../logos/png/runway-icon-app-tile-dark.png" style="width:40px;height:40px;border-radius:10px;" alt="Runway" />
+      <span style="font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-0.03em;">Runway</span>
+    </div>
+
+    <div style="position:relative;z-index:1;max-width:440px;">
+      <div style="font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.14em;color:#8AB6EA;margin-bottom:14px;">TASK MANAGEMENT FOR DEV TEAMS</div>
+      <h1 style="font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1.18;letter-spacing:-0.03em;margin-bottom:16px;">
+        Clear visibility from backlog to ship.
+      </h1>
+      <p style="color:#B4C2D9;font-size:15px;line-height:1.6;">
+        Fast Kanban boards, Markdown with code blocks, workspace RBAC, and instant Cmd+K filtering—built without enterprise bloat.
+      </p>
+    </div>
+
+    <div style="position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;color:#7C8CA6;font-size:12px;">
+      <span>© 2026 Runway Engineering</span>
+      <a href="index.html" style="color:#9CC2F0;">← Back to App Prototype</a>
+    </div>
+  </section>
+
+  <section class="auth-form-pane">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-0.02em;">Welcome back</h2>
+          <p class="muted" style="font-size:13px;margin-top:3px;">Sign in to your engineering workspace</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="toggleAuthTheme()" id="authTheme">☾</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); window.location.href='index.html';" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label>Work Email</label>
+          <input class="input" type="email" value="sathi@runway.dev" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" type="password" value="••••••••••••" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%;height:38px;margin-top:4px;" type="submit">Sign In to Workspace</button>
+      </form>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--text-muted);font-size:12px;">
+        <span style="flex:1;height:1px;background:var(--border-subtle);"></span>
+        <span>OR CONTINUE WITH</span>
+        <span style="flex:1;height:1px;background:var(--border-subtle);"></span>
+      </div>
+
+      <button class="btn btn-secondary" style="width:100%;height:38px;" onclick="window.location.href='index.html'">
+        GitHub SSO
+      </button>
+
+      <p class="muted" style="font-size:12px;text-align:center;margin-top:18px;">
+        New team? <a href="index.html" style="color:var(--accent-text);font-weight:600;">Create a Workspace</a>
+      </p>
+    </div>
+  </section>
+</div>
+<script>
+function toggleAuthTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('authTheme').textContent = next === 'dark' ? '☀' : '☾';
+}
+</script>
+</body>
+</html>

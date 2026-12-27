@@ -1,0 +1,152 @@
+@if (task(); as task) {
+  <div class="drawer-backdrop" animate.enter="fade-in" animate.leave="fade-out" (click)="ui.closeTask()"></div>
+  <aside
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Task ' + task.ticketKey"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+    animate.enter="slide-in"
+    animate.leave="slide-out"
+  >
+    <div class="drawer-header">
+      <div class="head-group">
+        <span class="ticket-id key">{{ task.ticketKey }}</span>
+        <app-priority-pill [priority]="task.priority" />
+      </div>
+      <div class="head-group">
+        @if (workspace.isAdmin()) {
+          @if (confirmingDelete()) {
+            <span class="muted confirm">Delete permanently?</span>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="confirmingDelete.set(false)">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" [disabled]="deleting()" (click)="remove(task)">
+              Confirm Delete
+            </button>
+          } @else {
+            <button type="button" class="btn btn-danger btn-sm" (click)="confirmingDelete.set(true)">Delete</button>
+          }
+        }
+        <button type="button" class="btn btn-ghost btn-sm" aria-label="Close" cdkFocusInitial (click)="ui.closeTask()">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      @if (workspace.canEdit()) {
+        <textarea
+          #title
+          class="drawer-title title-input"
+          rows="1"
+          maxlength="200"
+          aria-label="Title"
+          [value]="task.title"
+          (blur)="saveTitle(task, title)"
+          (keydown.enter)="$event.preventDefault(); title.blur()"
+          (keydown.escape)="cancelTitle($event, task, title)"
+        ></textarea>
+      } @else {
+        <h2 class="drawer-title">{{ task.title }}</h2>
+      }
+
+      <div class="meta-grid">
+        <div class="meta-field">
+          <label for="drawer-status">Status</label>
+          <select
+            #status
+            id="drawer-status"
+            class="select"
+            [disabled]="!workspace.canEdit()"
+            (change)="setStatus(task, status.value)"
+          >
+            @for (option of statuses; track option.id) {
+              <option [value]="option.id" [selected]="task.status === option.id">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="meta-field">
+          <label for="drawer-priority">Priority</label>
+          <select
+            #priority
+            id="drawer-priority"
+            class="select"
+            [disabled]="!workspace.canEdit()"
+            (change)="setPriority(task, priority.value)"
+          >
+            @for (option of priorities; track option.id) {
+              <option [value]="option.id" [selected]="task.priority === option.id">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="meta-field">
+          <label for="drawer-assignee">Assignee</label>
+          <select
+            #assignee
+            id="drawer-assignee"
+            class="select"
+            [disabled]="!workspace.canEdit()"
+            (change)="setAssignee(task, assignee.value)"
+          >
+            <option value="" [selected]="!task.assigneeId">Unassigned</option>
+            @for (member of workspace.members(); track member.id) {
+              <option [value]="member.id" [selected]="task.assigneeId === member.id">{{ member.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="meta-field">
+          <label for="drawer-due">Due Date</label>
+          <input
+            #due
+            id="drawer-due"
+            class="input"
+            type="date"
+            [disabled]="!workspace.canEdit()"
+            [value]="task.dueDate ?? ''"
+            (change)="setDueDate(task, due.value)"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label labels-head">Labels</div>
+        @if (workspace.canEdit()) {
+          <app-label-picker [selected]="task.labels" (selectedChange)="setLabels(task, $event)" />
+        } @else if (task.labels.length) {
+          <app-label-pills [labels]="task.labels" />
+        } @else {
+          <span class="muted">None</span>
+        }
+      </div>
+
+      <div>
+        <div class="desc-head">
+          <span class="section-label">Description (Markdown)</span>
+          @if (workspace.canEdit() && !editing()) {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="editing.set(true)">Edit Markdown</button>
+          }
+        </div>
+        @if (editing() && workspace.canEdit()) {
+          <textarea
+            #description
+            class="textarea editor"
+            aria-label="Markdown description"
+            maxlength="50000"
+            [value]="task.description"
+            (input)="trackDirty(task, description.value)"
+          ></textarea>
+          <div class="desc-actions">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="saveDescription(task, description.value)">
+              Save Description
+            </button>
+          </div>
+        } @else if (task.description.trim()) {
+          <app-markdown [source]="task.description" />
+        } @else {
+          <p class="muted">No description yet.</p>
+        }
+      </div>
+    </div>
+  </aside>
+}

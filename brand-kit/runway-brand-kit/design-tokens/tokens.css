@@ -1,0 +1,125 @@
+/* ==========================================================================
+   RUNWAY DESIGN SYSTEM — CSS Custom Properties (Light & Dark Themes)
+   Extracted from approved Runway ribbon monogram (#0B101D / #203979 / #5D99E1 / #B4B1B0 / #F9F9F7)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* Core Brand Primitives */
+  --rwy-midnight: #0B101D;
+  --rwy-abyss: #0D1426;
+  --rwy-indigo-slate: #162750;
+  --rwy-cobalt: #203979;
+  --rwy-cobalt-hover: #162750;
+  --rwy-sky: #5D99E1;
+  --rwy-steel: #576E98;
+  --rwy-champagne: #B4B1B0;
+  --rwy-ivory: #F9F9F7;
+
+  /* Semantic Surfaces */
+  --bg-canvas: #F9F9F7;
+  --bg-sidebar: #F2F2EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F4F5F8;
+  --bg-surface-hover: #ECEFF5;
+  --bg-column: #F2F3F6;
+  --bg-code: #0D1426;
+
+  /* Borders */
+  --border-subtle: #E5E7EC;
+  --border-default: #D4D9E2;
+  --border-strong: #B8C1D1;
+  --border-focus: #5D99E1;
+
+  /* Typography Ink */
+  --text-primary: #0B101D;
+  --text-secondary: #475262;
+  --text-muted: #6A7585;
+  --text-inverse: #F9F9F7;
+
+  /* Interactive Accent */
+  --accent-primary: #203979;
+  --accent-primary-hover: #162750;
+  --accent-soft: #E9F0FA;
+  --accent-text: #1B3370;
+
+  /* Priority Tokens */
+  --p0-fg: #B42318; --p0-bg: #FEF3F2; --p0-border: #FECDCA;
+  --p1-fg: #B54708; --p1-bg: #FFFAEB; --p1-border: #FEDF89;
+  --p2-fg: #1D4ED8; --p2-bg: #EFF6FF; --p2-border: #BFDBFE;
+  --p3-fg: #475467; --p3-bg: #F2F4F7; --p3-border: #D0D5DD;
+
+  /* Label Tokens */
+  --lbl-bug-fg: #C01048;      --lbl-bug-bg: #FFF1F3;
+  --lbl-feature-fg: #1E40AF;  --lbl-feature-bg: #EFF6FF;
+  --lbl-debt-fg: #6941C6;     --lbl-debt-bg: #F4F3FF;
+  --lbl-sec-fg: #9A3412;      --lbl-sec-bg: #FFF7ED;
+
+  /* Status Dots */
+  --st-backlog: #8E98A8;
+  --st-todo: #576E98;
+  --st-progress: #5D99E1;
+  --st-review: #D97706;
+  --st-done: #16A34A;
+
+  /* Typography Families */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-card: 0 1px 2px rgba(11, 16, 29, 0.05), 0 0 0 1px rgba(11, 16, 29, 0.05);
+  --shadow-card-hover: 0 8px 18px -4px rgba(11, 16, 29, 0.10), 0 0 0 1px rgba(32, 57, 121, 0.24);
+  --shadow-modal: 0 24px 56px -12px rgba(11, 16, 29, 0.22);
+  --shadow-drawer: -12px 0 36px rgba(11, 16, 29, 0.12);
+
+  /* Layout Dimensions */
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+  --drawer-w: 540px;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #090D18;
+  --bg-sidebar: #0D1323;
+  --bg-surface: #111A2E;
+  --bg-surface-subtle: #16223C;
+  --bg-surface-hover: #1C2B4B;
+  --bg-column: #0E1526;
+  --bg-code: #070B14;
+
+  --border-subtle: #1D2B47;
+  --border-default: #293B5E;
+  --border-strong: #3C5380;
+  --border-focus: #5D99E1;
+
+  --text-primary: #F4F6FA;
+  --text-secondary: #B4C0D4;
+  --text-muted: #7C8BA5;
+  --text-inverse: #0B101D;
+
+  --accent-primary: #5D99E1;
+  --accent-primary-hover: #77ACEB;
+  --accent-soft: rgba(93, 153, 225, 0.16);
+  --accent-text: #A5CAF6;
+
+  --p0-fg: #FDA29B; --p0-bg: rgba(240, 68, 56, 0.15);  --p0-border: rgba(240, 68, 56, 0.36);
+  --p1-fg: #FEC84B; --p1-bg: rgba(247, 144, 9, 0.15);  --p1-border: rgba(247, 144, 9, 0.36);
+  --p2-fg: #93C5FD; --p2-bg: rgba(93, 153, 225, 0.18); --p2-border: rgba(93, 153, 225, 0.38);
+  --p3-fg: #98A2B3; --p3-bg: rgba(152, 162, 179, 0.14);--p3-border: rgba(152, 162, 179, 0.28);
+
+  --lbl-bug-fg: #FDA4AF;      --lbl-bug-bg: rgba(244, 63, 94, 0.16);
+  --lbl-feature-fg: #93C5FD;  --lbl-feature-bg: rgba(59, 130, 246, 0.17);
+  --lbl-debt-fg: #C4B5FD;     --lbl-debt-bg: rgba(139, 92, 246, 0.17);
+  --lbl-sec-fg: #FDBA74;      --lbl-sec-bg: rgba(249, 115, 22, 0.16);
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.08);
+  --shadow-card-hover: 0 10px 24px -4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(93, 153, 225, 0.38);
+  --shadow-modal: 0 28px 64px -12px rgba(0, 0, 0, 0.65);
+  --shadow-drawer: -16px 0 42px rgba(0, 0, 0, 0.55);
+}

@@ -1,0 +1,4 @@
+form { display: flex; flex-direction: column; gap: 14px; }
+.submit { width: 100%; height: 38px; margin-top: 4px; }
+.switch { font-size: 12px; text-align: center; margin-top: 18px; }
+.switch a { color: var(--accent-text); font-weight: 600; }

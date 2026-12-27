@@ -1,0 +1,20 @@
+{
+  "name": "Runway \u2014 Task Management for Dev Teams",
+  "short_name": "Runway",
+  "description": "Fast, opinionated task management built for modern engineering teams.",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0B101D",
+  "background_color": "#F9F9F7",
+  "display": "standalone"
+}

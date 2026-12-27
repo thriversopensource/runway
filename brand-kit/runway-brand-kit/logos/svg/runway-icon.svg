@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="rwyStem" x1="22" y1="16" x2="88" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D1426"/>
+      <stop offset="55%" stop-color="#162750"/>
+      <stop offset="100%" stop-color="#203979"/>
+    </linearGradient>
+    <linearGradient id="rwyArc" x1="28" y1="98" x2="96" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B101D"/>
+      <stop offset="48%" stop-color="#203979"/>
+      <stop offset="100%" stop-color="#5D99E1"/>
+    </linearGradient>
+    <linearGradient id="rwyChampagne" x1="48" y1="96" x2="98" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#203979"/>
+      <stop offset="52%" stop-color="#7B8BA6"/>
+      <stop offset="100%" stop-color="#C8C1B8"/>
+    </linearGradient>
+  </defs>
+  <!-- Back vertical stem & top arch -->
+  <path d="M26 88 V36 C26 22 36 14 52 14 H68 C83 14 94 25 94 40 C94 52 86 62 73 66 L94 104 H76 C72 104 69 102 67 98 L50 67 H42 V88 Z M42 30 V52 H66 C74 52 79 47 79 41 C79 34 74 30 66 30 H42 Z" fill="url(#rwyStem)"/>
+  <!-- Foreground swooping runway ribbon -->
+  <path d="M26 104 V96 C26 76 42 62 64 52 C78 46 86 38 86 28 C93 34 96 42 94 52 C91 63 78 72 60 80 C48 85 42 93 42 104 Z" fill="url(#rwyArc)"/>
+  <!-- Subtle champagne/platinum outer ribbon accent -->
+  <path d="M46 98 C49 87 58 80 71 74 C86 67 95 57 98 44 C100 56 93 69 78 78 C64 86 54 91 48 102 Z" fill="url(#rwyChampagne)" opacity="0.92"/>
+</svg>

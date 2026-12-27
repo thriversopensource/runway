@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Runway — Core Platform Board</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../logos/favicons/favicon-32x32.png" />
+  <link rel="stylesheet" href="styles/runway-ui.css" />
+</head>
+<body>
+<div class="app-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-lockup">
+        <img src="../logos/png/runway-icon-mark-transparent.png" alt="Runway" class="brand-logo-img logo-light-only" />
+        <img src="../logos/png/runway-icon-app-tile-dark.png" alt="Runway" class="brand-logo-img logo-dark-only" />
+        <span class="brand-wordmark">Runway</span>
+      </div>
+      <span class="ticket-id" style="font-size:10.5px;">MVP v1.0</span>
+    </div>
+
+    <button class="workspace-switcher" id="wsSwitchBtn" title="Switch Workspace">
+      <div class="ws-left">
+        <div class="ws-badge" id="wsKey">RWY</div>
+        <div>
+          <div class="ws-name" id="wsName">Core Platform</div>
+          <div class="ws-role">Workspace • Admin</div>
+        </div>
+      </div>
+      <span class="muted" style="font-size:12px;">⇅</span>
+    </button>
+
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item active" data-page="tasks" data-view="board" onclick="switchPage('tasks','board',this)">
+        <span class="nav-item-left">▦ Kanban Board</span>
+        <span class="nav-count" id="navTotalCount">10</span>
+      </button>
+      <button class="nav-item" data-page="tasks" data-view="list" onclick="switchPage('tasks','list',this)">
+        <span class="nav-item-left">☰ List View</span>
+      </button>
+      <button class="nav-item" data-page="team" onclick="switchPage('team',null,this)">
+        <span class="nav-item-left">⛨ Team & RBAC</span>
+        <span class="nav-count">5</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Quick Filters</div>
+      <button class="nav-item" onclick="applyQuickFilter('all')">
+        <span class="nav-item-left">○ All Open Issues</span>
+      </button>
+      <button class="nav-item" onclick="applyQuickFilter('my_bugs')">
+        <span class="nav-item-left">● My Open Bugs</span>
+      </button>
+      <button class="nav-item" onclick="applyQuickFilter('p0')">
+        <span class="nav-item-left">▲ P0 Critical</span>
+      </button>
+      <button class="nav-item" onclick="applyQuickFilter('review')">
+        <span class="nav-item-left">◐ In Review</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Brand Kit Pages</div>
+      <a class="nav-item" href="component-library.html">
+        <span class="nav-item-left">❖ UI Component Kit</span>
+        <span class="muted">↗</span>
+      </a>
+      <a class="nav-item" href="auth-screens.html">
+        <span class="nav-item-left">⚿ Auth & Onboarding</span>
+        <span class="muted">↗</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggleBtn">
+        <span id="themeLabel">☾ Dark Mode</span>
+        <span class="kbd" style="margin-left:0;">T</span>
+      </button>
+      <div class="user-chip">
+        <div class="avatar avatar-cobalt">SA</div>
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:600;line-height:1.2;">Sathi</div>
+          <div style="font-size:11px;color:var(--text-muted);">Admin • Core Platform</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-area">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">
+          <span class="breadcrumb-muted" id="crumbWs">Core Platform</span>
+          <span class="breadcrumb-muted">/</span>
+          <span class="breadcrumb-current" id="crumbTitle">Engineering Board</span>
+        </div>
+        <div class="segmented" id="viewSwitcher">
+          <button class="seg-btn active" id="segBoard" onclick="setTaskView('board')">▦ Board</button>
+          <button class="seg-btn" id="segList" onclick="setTaskView('list')">☰ List</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="search-trigger" onclick="openCmdK()">
+          <span>⌕ Search issues, IDs, labels...</span>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="btn btn-primary" onclick="openCreateModal()">+ New Task</button>
+      </div>
+    </header>
+
+    <!-- FILTER BAR (Visible on Board/List) -->
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-group">
+        <input class="filter-input" id="inlineSearch" type="text" placeholder="Filter by title or RWY-ID..." oninput="renderTasks()" />
+        <select class="filter-select" id="filterPriority" onchange="renderTasks()">
+          <option value="">All Priorities</option>
+          <option value="P0">P0 — Urgent</option>
+          <option value="P1">P1 — High</option>
+          <option value="P2">P2 — Medium</option>
+          <option value="P3">P3 — Low</option>
+        </select>
+        <select class="filter-select" id="filterLabel" onchange="renderTasks()">
+          <option value="">All Labels</option>
+          <option value="bug">bug</option>
+          <option value="feature">feature</option>
+          <option value="tech-debt">tech-debt</option>
+          <option value="security">security</option>
+        </select>
+        <select class="filter-select" id="filterAssignee" onchange="renderTasks()">
+          <option value="">All Assignees</option>
+          <option value="Sathi">Sathi</option>
+          <option value="Maya">Maya</option>
+          <option value="Arjun">Arjun</option>
+          <option value="Liam">Liam</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Reset</button>
+      </div>
+      <div class="muted" style="font-size:12px;" id="resultSummary">Showing 10 issues</div>
+    </div>
+
+    <!-- KANBAN BOARD VIEW -->
+    <section class="board-wrap" id="boardView"></section>
+
+    <!-- LIST VIEW -->
+    <section class="list-wrap hidden" id="listView">
+      <table class="list-table">
+        <thead>
+          <tr>
+            <th style="width:96px;">ID</th>
+            <th>Title</th>
+            <th style="width:130px;">Status</th>
+            <th style="width:95px;">Priority</th>
+            <th style="width:130px;">Labels</th>
+            <th style="width:130px;">Assignee</th>
+            <th style="width:95px;">Due</th>
+          </tr>
+        </thead>
+        <tbody id="listTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- WORKSPACES & RBAC VIEW -->
+    <section class="page-pad hidden" id="teamView">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Workspace Members & Access Control</div>
+            <div class="panel-sub">Manage project-level RBAC roles across Core Platform (RWY)</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input class="input" id="inviteEmail" placeholder="dev@company.com" style="width:210px;height:34px;" />
+            <select class="select" id="inviteRole" style="width:115px;height:34px;padding:4px 8px;">
+              <option>Member</option>
+              <option>Admin</option>
+              <option>Viewer</option>
+            </select>
+            <button class="btn btn-primary" onclick="inviteMember()">Invite</button>
+          </div>
+        </div>
+        <table class="list-table" style="border:none;border-radius:0;box-shadow:none;">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Email</th>
+              <th style="width:160px;">Role</th>
+              <th style="width:110px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="membersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Role Permissions Matrix</div>
+            <div class="panel-sub">Strict, opinionated MVP access boundaries</div>
+          </div>
+        </div>
+        <table class="list-table" style="border:none;border-radius:0;box-shadow:none;">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Admin</th>
+              <th>Member</th>
+              <th>Viewer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>View boards, tasks, and Markdown descriptions</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Create, edit, and drag-and-drop tasks</td><td>✓</td><td>✓</td><td class="muted">—</td></tr>
+            <tr><td>Delete tasks & manage workspace labels</td><td>✓</td><td class="muted">—</td><td class="muted">—</td></tr>
+            <tr><td>Invite members & assign RBAC roles</td><td>✓</td><td class="muted">—</td><td class="muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- TASK DETAIL SLIDE-OVER DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="taskDrawer">
+  <div class="drawer-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="ticket-id" id="drawerId" style="font-size:13px;">RWY-104</span>
+      <span class="prio-pill prio-P0" id="drawerPrioPill">P0</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-danger btn-sm" onclick="deleteCurrentTask()">Delete</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-title" id="drawerTitle">Task title</div>
+    <div class="meta-grid">
+      <div class="meta-field">
+        <label>Status</label>
+        <select class="select" id="drawerStatus" onchange="updateCurrentTask()">
+          <option value="backlog">Backlog</option>
+          <option value="todo">To Do</option>
+          <option value="in_progress">In Progress</option>
+          <option value="in_review">In Review</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="meta-field">
+        <label>Priority</label>
+        <select class="select" id="drawerPriority" onchange="updateCurrentTask()">
+          <option value="P0">P0 — Urgent</option>
+          <option value="P1">P1 — High</option>
+          <option value="P2">P2 — Medium</option>
+          <option value="P3">P3 — Low</option>
+        </select>
+      </div>
+      <div class="meta-field">
+        <label>Assignee</label>
+        <select class="select" id="drawerAssignee" onchange="updateCurrentTask()">
+          <option value="Sathi">Sathi</option>
+          <option value="Maya">Maya</option>
+          <option value="Arjun">Arjun</option>
+          <option value="Liam">Liam</option>
+        </select>
+      </div>
+      <div class="meta-field">
+        <label>Due Date</label>
+        <input class="input" id="drawerDue" type="text" onchange="updateCurrentTask()" />
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">Description (Markdown)</span>
+        <button class="btn btn-secondary btn-sm" id="toggleMdEditBtn" onclick="toggleMdEdit()">Edit Markdown</button>
+      </div>
+      <div class="md-box" id="drawerMdPreview"></div>
+      <div id="drawerMdEditorWrap" class="hidden">
+        <textarea class="textarea" id="drawerMdInput" style="min-height:180px;"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleMdEdit()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="saveMdEdit()">Save Description</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- CREATE TASK MODAL -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div style="font-family:var(--font-display);font-weight:700;font-size:16px;">Create New Task</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Task Title</label>
+        <input class="input" id="newTitle" placeholder="e.g., Fix JWT refresh race condition on concurrent requests" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Status</label>
+          <select class="select" id="newStatus">
+            <option value="backlog">Backlog</option>
+            <option value="todo" selected>To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="in_review">In Review</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select class="select" id="newPriority">
+            <option value="P0">P0 — Urgent</option>
+            <option value="P1" selected>P1 — High</option>
+            <option value="P2">P2 — Medium</option>
+            <option value="P3">P3 — Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Label</label>
+          <select class="select" id="newLabel">
+            <option value="feature">feature</option>
+            <option value="bug">bug</option>
+            <option value="tech-debt">tech-debt</option>
+            <option value="security">security</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Assignee</label>
+          <select class="select" id="newAssignee">
+            <option value="Sathi">Sathi</option>
+            <option value="Maya">Maya</option>
+            <option value="Arjun">Arjun</option>
+            <option value="Liam">Liam</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Markdown Description (supports ```code blocks```)</label>
+        <textarea class="textarea" id="newDesc" placeholder="### Context&#10;Describe acceptance criteria or paste stack trace...&#10;&#10;```ts&#10;const role = req.user.workspaceRole;&#10;```"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTANT SEARCH (CMD+K) MODAL -->
+<div class="modal-backdrop" id="cmdKModal" onclick="if(event.target===this) closeCmdK()">
+  <div class="modal-card" style="width:min(540px,100%);">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;">
+      <span class="muted">⌕</span>
+      <input id="cmdKInput" style="border:none;outline:none;background:none;width:100%;font-size:14.5px;" placeholder="Jump to any issue by ID, title, label, or assignee..." oninput="renderCmdK()" />
+      <span class="kbd">ESC</span>
+    </div>
+    <div id="cmdKResults" style="max-height:320px;overflow-y:auto;padding:8px;"></div>
+  </div>
+</div>
+
+<script>
+const COLUMNS = [
+  { id: 'backlog',     label: 'Backlog',     dot: 'var(--st-backlog)' },
+  { id: 'todo',        label: 'To Do',       dot: 'var(--st-todo)' },
+  { id: 'in_progress', label: 'In Progress', dot: 'var(--st-progress)' },
+  { id: 'in_review',   label: 'In Review',   dot: 'var(--st-review)' },
+  { id: 'done',        label: 'Done',        dot: 'var(--st-done)' },
+];
+
+const AVATARS = {
+  Sathi: { init: 'SA', cls: 'avatar-cobalt' },
+  Maya:  { init: 'MK', cls: 'avatar-sky' },
+  Arjun: { init: 'AR', cls: 'avatar-indigo' },
+  Liam:  { init: 'LC', cls: 'avatar-emerald' },
+};
+
+let tasks = [
+  {
+    id: 'RWY-101', title: 'Set up workspace-scoped RBAC route guards', status: 'in_progress', priority: 'P0',
+    labels: ['security', 'feature'], assignee: 'Sathi', due: 'Dec 29',
+    md: '#### Objective
+Enforce `Admin`, `Member`, and `Viewer` permissions at the Express middleware layer.
+
+#### Middleware Signature
+```ts
+export function requireRole(allowed: Role[]) {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!allowed.includes(req.workspaceMember.role)) {
+      return res.status(403).json({ error: "INSUFFICIENT_ROLE" });
+    }
+    next();
+  };
+}
+```
+- Verify 403 payload for Viewer POST/PATCH attempts
+- Add integration tests for cross-workspace isolation'
+  },
+  {
+    id: 'RWY-102', title: 'Fix drag-and-drop column index drift on fast reorder', status: 'in_progress', priority: 'P1',
+    labels: ['bug'], assignee: 'Sathi', due: 'Dec 30',
+    md: '#### Stack Trace
+```text
+TypeError: Cannot read properties of undefined (reading "position")
+  at reorderCard (boardStore.ts:84:19)
+  at onDropColumn (KanbanBoard.tsx:142:7)
+```
+#### Expected Behavior
+Dropping a card into an empty column should initialize `position = 1000` cleanly.'
+  },
+  {
+    id: 'RWY-103', title: 'Render fenced code blocks inside Task Detail Markdown', status: 'in_review', priority: 'P1',
+    labels: ['feature'], assignee: 'Maya', due: 'Dec 28',
+    md: '#### Acceptance Criteria
+- Support triple-backtick code fences with monospace font (`JetBrains Mono`)
+- Sanitize raw HTML tags before rendering to prevent XSS
+- Preserve inline `code` chip contrast in both Light and Dark themes'
+  },
+  {
+    id: 'RWY-104', title: 'Implement instant client-side filter + Cmd+K modal', status: 'in_review', priority: 'P2',
+    labels: ['feature'], assignee: 'Arjun', due: 'Dec 31',
+    md: '#### Behavior
+Pressing `Cmd+K` or `Ctrl+K` opens the instant command modal filtering by ticket ID (`RWY-*`), title, priority, and labels with sub-30ms latency.'
+  },
+  {
+    id: 'RWY-105', title: 'Add PostgreSQL / MongoDB compound index on (project_id, status)', status: 'todo', priority: 'P2',
+    labels: ['tech-debt'], assignee: 'Liam', due: 'Jan 03',
+    md: '#### Query Plan Note
+```sql
+CREATE INDEX idx_tasks_project_status ON tasks (project_id, status, priority);
+```
+Eliminates full collection scan when loading filtered boards.'
+  },
+  {
+    id: 'RWY-106', title: 'Patch expired JWT silent refresh race on parallel tabs', status: 'todo', priority: 'P0',
+    labels: ['bug', 'security'], assignee: 'Sathi', due: 'Dec 29',
+    md: '#### Reproduction
+Open two tabs, let access token expire, and trigger board fetch simultaneously. Second refresh call currently invalidates the rotation family.'
+  },
+  {
+    id: 'RWY-107', title: 'Design empty state cards for new workspaces', status: 'backlog', priority: 'P3',
+    labels: ['feature'], assignee: 'Maya', due: 'Jan 06',
+    md: '#### Notes
+Provide a calm, zero-clutter empty state with a single `+ Create First Task` button and quick keyboard hint.'
+  },
+  {
+    id: 'RWY-108', title: 'Normalize ticket_number auto-increment per project key', status: 'backlog', priority: 'P2',
+    labels: ['tech-debt'], assignee: 'Arjun', due: 'Jan 08',
+    md: '#### Spec
+Ensure atomic counter increments per workspace key (`RWY-109`, `MOB-12`) without collisions under concurrent inserts.'
+  },
+  {
+    id: 'RWY-109', title: 'Ship Runway design tokens & dark mode CSS variables', status: 'done', priority: 'P1',
+    labels: ['feature'], assignee: 'Maya', due: 'Dec 26',
+    md: '#### Delivered
+Exported `tokens.json`, `tokens.css`, and `tailwind.config.js` mapped directly to the approved Runway logo palette.'
+  },
+  {
+    id: 'RWY-110', title: 'Bootstrap REST API CRUD endpoints for /api/v1/tasks', status: 'done', priority: 'P1',
+    labels: ['feature'], assignee: 'Liam', due: 'Dec 25',
+    md: '#### Endpoints Live
+- `GET /api/v1/projects/:key/tasks`
+- `POST /api/v1/projects/:key/tasks`
+- `PATCH /api/v1/tasks/:id`
+- `DELETE /api/v1/tasks/:id`'
+  },
+];
+
+let members = [
+  { name: 'Sathi', email: 'sathi@runway.dev', role: 'Admin', init: 'SA', cls: 'avatar-cobalt', status: 'Active' },
+  { name: 'Maya Kapoor', email: 'maya@runway.dev', role: 'Admin', init: 'MK', cls: 'avatar-sky', status: 'Active' },
+  { name: 'Arjun Rao', email: 'arjun@runway.dev', role: 'Member', init: 'AR', cls: 'avatar-indigo', status: 'Active' },
+  { name: 'Liam Chen', email: 'liam@runway.dev', role: 'Member', init: 'LC', cls: 'avatar-emerald', status: 'Active' },
+  { name: 'Elena Brooks', email: 'elena@runway.dev', role: 'Viewer', init: 'EB', cls: 'avatar-amber', status: 'Active' },
+];
+
+let currentView = 'board';
+let currentPage = 'tasks';
+let activeTaskId = null;
+let draggedTaskId = null;
+let nextNum = 111;
+
+const WORKSPACES = [
+  { key: 'RWY', name: 'Core Platform' },
+  { key: 'API', name: 'Backend Services' },
+];
+let wsIndex = 0;
+
+document.getElementById('wsSwitchBtn').onclick = () => {
+  wsIndex = (wsIndex + 1) % WORKSPACES.length;
+  document.getElementById('wsKey').textContent = WORKSPACES[wsIndex].key;
+  document.getElementById('wsName').textContent = WORKSPACES[wsIndex].name;
+  document.getElementById('crumbWs').textContent = WORKSPACES[wsIndex].name;
+};
+
+// Simple Markdown renderer (headings, bullets, fenced code, inline code)
+function renderMarkdown(md) {
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const blocks = md.split(/```(\w*)
+([\s\S]*?)```/g);
+  let html = '';
+  for (let i = 0; i < blocks.length; i += 3) {
+    const text = blocks[i] || '';
+    const lines = text.split('
+');
+    let inList = false;
+    lines.forEach(line => {
+      const t = line.trim();
+      if (!t) { if (inList) { html += '</ul>'; inList = false; } return; }
+      const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+      if (t.startsWith('#### ') || t.startsWith('### ')) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h4>${fmt(t.replace(/^#+\s+/, ''))}</h4>`;
+      } else if (t.startsWith('- ')) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${fmt(t.slice(2))}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${fmt(t)}</p>`;
+      }
+    });
+    if (inList) html += '</ul>';
+    if (i + 2 < blocks.length) {
+      html += `<pre><code>${esc(blocks[i+2].trimEnd())}</code></pre>`;
+    }
+  }
+  return html;
+}
+
+function getFilteredTasks() {
+  const q = document.getElementById('inlineSearch').value.trim().toLowerCase();
+  const pr = document.getElementById('filterPriority').value;
+  const lb = document.getElementById('filterLabel').value;
+  const as = document.getElementById('filterAssignee').value;
+  return tasks.filter(t => {
+    if (q && !(`${t.id} ${t.title} ${t.labels.join(' ')} ${t.assignee}`).toLowerCase().includes(q)) return false;
+    if (pr && t.priority !== pr) return false;
+    if (lb && !t.labels.includes(lb)) return false;
+    if (as && t.assignee !== as) return false;
+    return true;
+  });
+}
+
+function renderTasks() {
+  const filtered = getFilteredTasks();
+  document.getElementById('navTotalCount').textContent = tasks.length;
+  document.getElementById('resultSummary').textContent = `Showing ${filtered.length} of ${tasks.length} issues`;
+
+  // Render Board
+  const board = document.getElementById('boardView');
+  board.innerHTML = '';
+  COLUMNS.forEach(col => {
+    const colTasks = filtered.filter(t => t.status === col.id);
+    const colEl = document.createElement('div');
+    colEl.className = 'kanban-col';
+    colEl.dataset.status = col.id;
+    colEl.ondragover = e => { e.preventDefault(); colEl.classList.add('drag-over'); };
+    colEl.ondragleave = () => colEl.classList.remove('drag-over');
+    colEl.ondrop = e => {
+      e.preventDefault();
+      colEl.classList.remove('drag-over');
+      if (draggedTaskId) {
+        const task = tasks.find(t => t.id === draggedTaskId);
+        if (task) { task.status = col.id; renderTasks(); }
+        draggedTaskId = null;
+      }
+    };
+
+    colEl.innerHTML = `
+      <div class="col-header">
+        <div class="col-title-wrap">
+          <span class="status-dot" style="background:${col.dot}"></span>
+          <span class="col-title">${col.label}</span>
+          <span class="col-count">${colTasks.length}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="padding:0 6px;" title="Add to ${col.label}" onclick="openCreateModal('${col.id}')">+</button>
+      </div>
+      <div class="col-cards"></div>
+    `;
+    const list = colEl.querySelector('.col-cards');
+    colTasks.forEach(t => {
+      const av = AVATARS[t.assignee] || { init: 'DV', cls: 'avatar-cobalt' };
+      const card = document.createElement('article');
+      card.className = 'task-card';
+      card.draggable = true;
+      card.ondragstart = () => { draggedTaskId = t.id; card.classList.add('dragging'); };
+      card.ondragend = () => card.classList.remove('dragging');
+      card.onclick = () => openDrawer(t.id);
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="ticket-id">${t.id}</span>
+          <span class="prio-pill prio-${t.priority}">${t.priority}</span>
+        </div>
+        <div class="card-title">${t.title}</div>
+        <div class="card-footer">
+          <div class="labels-row">
+            ${t.labels.map(l => `<span class="label-pill label-${l}">${l}</span>`).join('')}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="due-tag">${t.due}</span>
+            <span class="avatar avatar-sm ${av.cls}" title="${t.assignee}">${av.init}</span>
+          </div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+    board.appendChild(colEl);
+  });
+
+  // Render List Table
+  const tbody = document.getElementById('listTableBody');
+  tbody.innerHTML = filtered.map(t => {
+    const col = COLUMNS.find(c => c.id === t.status);
+    const av = AVATARS[t.assignee] || { init: 'DV', cls: 'avatar-cobalt' };
+    return `
+      <tr onclick="openDrawer('${t.id}')">
+        <td><span class="ticket-id">${t.id}</span></td>
+        <td style="font-weight:600;">${t.title}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;"><span class="status-dot" style="background:${col.dot}"></span>${col.label}</span></td>
+        <td><span class="prio-pill prio-${t.priority}">${t.priority}</span></td>
+        <td><div class="labels-row">${t.labels.map(l => `<span class="label-pill label-${l}">${l}</span>`).join('')}</div></td>
+        <td><span style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;"><span class="avatar avatar-sm ${av.cls}">${av.init}</span>${t.assignee}</span></td>
+        <td><span class="due-tag">${t.due}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderMembers() {
+  document.getElementById('membersBody').innerHTML = members.map((m, idx) => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px;"><span class="avatar ${m.cls}">${m.init}</span><span style="font-weight:600;">${m.name}</span></div></td>
+      <td class="muted">${m.email}</td>
+      <td>
+        <select class="filter-select" onchange="members[${idx}].role=this.value;renderMembers();" style="width:115px;">
+          <option ${m.role==='Admin'?'selected':''}>Admin</option>
+          <option ${m.role==='Member'?'selected':''}>Member</option>
+          <option ${m.role==='Viewer'?'selected':''}>Viewer</option>
+        </select>
+      </td>
+      <td><span class="role-badge role-${m.role}">${m.role}</span></td>
+    </tr>
+  `).join('');
+}
+
+function inviteMember() {
+  const email = document.getElementById('inviteEmail').value.trim();
+  const role = document.getElementById('inviteRole').value;
+  if (!email) return;
+  const name = email.split('@')[0].replace(/[._]/g,' ');
+  const init = name.slice(0,2).toUpperCase();
+  members.push({ name: name.charAt(0).toUpperCase()+name.slice(1), email, role, init, cls: 'avatar-sky', status: 'Invited' });
+  document.getElementById('inviteEmail').value = '';
+  renderMembers();
+}
+
+function switchPage(page, view, btn) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (page === 'team') {
+    document.getElementById('boardView').classList.add('hidden');
+    document.getElementById('listView').classList.add('hidden');
+    document.getElementById('filterBar').classList.add('hidden');
+    document.getElementById('viewSwitcher').classList.add('hidden');
+    document.getElementById('teamView').classList.remove('hidden');
+    document.getElementById('crumbTitle').textContent = 'Team & RBAC';
+    renderMembers();
+  } else {
+    document.getElementById('teamView').classList.add('hidden');
+    document.getElementById('filterBar').classList.remove('hidden');
+    document.getElementById('viewSwitcher').classList.remove('hidden');
+    setTaskView(view || currentView);
+  }
+}
+
+function setTaskView(view) {
+  currentView = view;
+  document.getElementById('segBoard').classList.toggle('active', view === 'board');
+  document.getElementById('segList').classList.toggle('active', view === 'list');
+  document.getElementById('boardView').classList.toggle('hidden', view !== 'board');
+  document.getElementById('listView').classList.toggle('hidden', view !== 'list');
+  document.getElementById('crumbTitle').textContent = view === 'board' ? 'Engineering Board' : 'All Issues — List';
+}
+
+function applyQuickFilter(mode) {
+  switchPage('tasks', currentView);
+  clearFilters();
+  if (mode === 'my_bugs') {
+    document.getElementById('filterLabel').value = 'bug';
+    document.getElementById('filterAssignee').value = 'Sathi';
+  } else if (mode === 'p0') {
+    document.getElementById('filterPriority').value = 'P0';
+  } else if (mode === 'review') {
+    document.getElementById('inlineSearch').value = '';
+  }
+  renderTasks();
+}
+
+function clearFilters() {
+  document.getElementById('inlineSearch').value = '';
+  document.getElementById('filterPriority').value = '';
+  document.getElementById('filterLabel').value = '';
+  document.getElementById('filterAssignee').value = '';
+  renderTasks();
+}
+
+function openDrawer(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  activeTaskId = id;
+  document.getElementById('drawerId').textContent = t.id;
+  const pp = document.getElementById('drawerPrioPill');
+  pp.textContent = t.priority;
+  pp.className = `prio-pill prio-${t.priority}`;
+  document.getElementById('drawerTitle').textContent = t.title;
+  document.getElementById('drawerStatus').value = t.status;
+  document.getElementById('drawerPriority').value = t.priority;
+  document.getElementById('drawerAssignee').value = t.assignee;
+  document.getElementById('drawerDue').value = t.due;
+  document.getElementById('drawerMdPreview').innerHTML = renderMarkdown(t.md);
+  document.getElementById('drawerMdInput').value = t.md;
+  document.getElementById('drawerMdPreview').classList.remove('hidden');
+  document.getElementById('drawerMdEditorWrap').classList.add('hidden');
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('taskDrawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('taskDrawer').classList.remove('open');
+  activeTaskId = null;
+}
+
+function updateCurrentTask() {
+  const t = tasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  t.status = document.getElementById('drawerStatus').value;
+  t.priority = document.getElementById('drawerPriority').value;
+  t.assignee = document.getElementById('drawerAssignee').value;
+  t.due = document.getElementById('drawerDue').value;
+  const pp = document.getElementById('drawerPrioPill');
+  pp.textContent = t.priority;
+  pp.className = `prio-pill prio-${t.priority}`;
+  renderTasks();
+}
+
+function toggleMdEdit() {
+  document.getElementById('drawerMdPreview').classList.toggle('hidden');
+  document.getElementById('drawerMdEditorWrap').classList.toggle('hidden');
+}
+
+function saveMdEdit() {
+  const t = tasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  t.md = document.getElementById('drawerMdInput').value;
+  document.getElementById('drawerMdPreview').innerHTML = renderMarkdown(t.md);
+  toggleMdEdit();
+}
+
+function deleteCurrentTask() {
+  tasks = tasks.filter(x => x.id !== activeTaskId);
+  closeDrawer();
+  renderTasks();
+}
+
+function openCreateModal(status) {
+  if (status) document.getElementById('newStatus').value = status;
+  document.getElementById('createModal').classList.add('open');
+  setTimeout(() => document.getElementById('newTitle').focus(), 40);
+}
+function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
+function createTask() {
+  const title = document.getElementById('newTitle').value.trim();
+  if (!title) return;
+  const prefix = WORKSPACES[wsIndex].key;
+  tasks.unshift({
+    id: `${prefix}-${nextNum++}`,
+    title,
+    status: document.getElementById('newStatus').value,
+    priority: document.getElementById('newPriority').value,
+    labels: [document.getElementById('newLabel').value],
+    assignee: document.getElementById('newAssignee').value,
+    due: 'Jan 05',
+    md: document.getElementById('newDesc').value.trim() || '#### Notes
+Created from Runway MVP board.'
+  });
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newDesc').value = '';
+  closeCreateModal();
+  renderTasks();
+}
+
+// Cmd+K Search Modal
+function openCmdK() {
+  document.getElementById('cmdKModal').classList.add('open');
+  const inp = document.getElementById('cmdKInput');
+  inp.value = '';
+  renderCmdK();
+  setTimeout(() => inp.focus(), 30);
+}
+function closeCmdK() { document.getElementById('cmdKModal').classList.remove('open'); }
+function renderCmdK() {
+  const q = document.getElementById('cmdKInput').value.trim().toLowerCase();
+  const matches = tasks.filter(t => !q || (`${t.id} ${t.title} ${t.labels.join(' ')} ${t.assignee}`).toLowerCase().includes(q));
+  document.getElementById('cmdKResults').innerHTML = matches.length ? matches.map(t => `
+    <button class="nav-item" style="padding:9px 12px;" onclick="closeCmdK();openDrawer('${t.id}')">
+      <span class="nav-item-left"><span class="ticket-id">${t.id}</span><span style="color:var(--text-primary);">${t.title}</span></span>
+      <span class="prio-pill prio-${t.priority}">${t.priority}</span>
+    </button>
+  `).join('') : '<div class="muted" style="padding:18px;text-align:center;">No matching issues found.</div>';
+}
+
+// Theme toggle + keyboard shortcuts
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeLabel').textContent = next === 'dark' ? '☀ Light Mode' : '☾ Dark Mode';
+}
+document.getElementById('themeToggleBtn').onclick = toggleTheme;
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); }
+  if (e.key === 'Escape') { closeCmdK(); closeCreateModal(); closeDrawer(); }
+  if (e.key.toLowerCase() === 't' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) toggleTheme();
+});
+
+renderTasks();
+</script>
+</body>
+</html>

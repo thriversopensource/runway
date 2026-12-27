@@ -1,0 +1,19 @@
+.head-group { display: flex; align-items: center; gap: 8px; }
+.key { font-size: 13px; }
+.confirm { font-size: 12.5px; }
+.title-input {
+  width: calc(100% + 16px); flex-shrink: 0; margin: -6px -8px; padding: 5px 7px; resize: none; field-sizing: content;
+  background: none; color: var(--text-primary); border: 1px solid transparent; border-radius: var(--radius-sm);
+}
+.title-input:hover { border-color: var(--border-subtle); }
+.title-input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-soft); }
+.meta-grid { flex-shrink: 0; }
+.select, .input { height: 38px; }
+.select:disabled, .input:disabled { appearance: none; opacity: 1; background: transparent; border-color: transparent; padding-left: 0; }
+.section-label {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+}
+.labels-head { margin-bottom: 8px; }
+.desc-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: 8px; }
+.desc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.editor { min-height: 260px; }
